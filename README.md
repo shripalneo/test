@@ -431,12 +431,12 @@ box.limitConsumption.monthlyCron=0 0 0 1 * ?
 ```mermaid
 sequenceDiagram
     participant Client
-    participant API as REST API
-    participant Validator as Request Validator
-    participant RateLimit as Rate Limit Manager
-    participant Box as Box API
-    participant SpringCM as SpringCM API
-    participant Redis as Redis Store
+    participant API as "REST API"
+    participant Validator as "Request Validator"
+    participant RateLimit as "Rate Limit Manager"
+    participant BoxAPI as "Box API"
+    participant SpringCM as "SpringCM API"
+    participant Redis as "Redis Store"
     
     Client->>API: POST /transfer/file
     Note over Client,API: {fileId, fileName, targetFolderId}
@@ -450,8 +450,8 @@ sequenceDiagram
     RateLimit-->>API: Can Make Request?
     
     alt Rate Limit OK
-        API->>Box: GET /files/{fileId}/content
-        Box-->>API: File Data
+        API->>BoxAPI: GET /files/{fileId}/content
+        BoxAPI-->>API: File Data
         
         API->>SpringCM: POST /folders/{folderId}/documents
         SpringCM-->>API: Document Created
@@ -544,12 +544,12 @@ public class SingleFileTransferRoute extends MedleyRoute {
 ```mermaid
 sequenceDiagram
     participant Client
-    participant API as REST API
-    participant TaskMgr as Task Manager
-    participant Redis as Redis Store
-    participant AsyncProc as Async Processor
-    participant Box as Box API
-    participant SpringCM as SpringCM API
+    participant API as "REST API"
+    participant TaskMgr as "Task Manager"
+    participant Redis as "Redis Store"
+    participant AsyncProc as "Async Processor"
+    participant BoxAPI as "Box API"
+    participant SpringCM as "SpringCM API"
     
     Client->>API: POST /transfer/folder
     Note over Client,API: {folderId, targetFolderId, recursive}
@@ -565,15 +565,15 @@ sequenceDiagram
     API->>AsyncProc: Start Background Processing
     
     loop For Each File in Folder
-        AsyncProc->>Box: GET /folders/{folderId}/items
-        Box-->>AsyncProc: File List
+        AsyncProc->>BoxAPI: GET /folders/{folderId}/items
+        BoxAPI-->>AsyncProc: File List
         
         AsyncProc->>TaskMgr: Update Progress
         TaskMgr->>Redis: Update Task Status
         
         alt Rate Limit OK
-            AsyncProc->>Box: GET /files/{fileId}/content
-            Box-->>AsyncProc: File Data
+            AsyncProc->>BoxAPI: GET /files/{fileId}/content
+            BoxAPI-->>AsyncProc: File Data
             
             AsyncProc->>SpringCM: POST /folders/{folderId}/documents
             SpringCM-->>AsyncProc: Document Created
